@@ -1,0 +1,11 @@
+# Node modules (will be reinstalled in the image)
+node_modules
+
+# Git
+.git
+.gitignore
+
+# Docker files themselves (don’t need inside the image)
+.dockerignore
+Dockerfile*
+

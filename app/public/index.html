@@ -1,0 +1,90 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Profile</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 20px; box-shadow: 0 2px 6px rgba(0,0,0,.05); }
+    img { width: 140px; height: 140px; border-radius: 999px; object-fit: cover; border: 2px solid #eee; }
+    .row { display: flex; gap: 20px; align-items: center; }
+    label { display:block; font-size: 12px; color:#555; margin-bottom: 6px; }
+    input { width: 100%; padding: 10px; border:1px solid #ccc; border-radius: 8px; }
+    button { padding: 10px 14px; border:0; border-radius: 8px; cursor: pointer; background: #111; color:#fff; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+    .status { margin-top:10px; font-size: 13px; color:#0a7; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="row">
+      <img id="avatar" src="avatar.jpg" alt="avatar" />
+      <div>
+        <h2 id="nameDisplay">Your Name</h2>
+        <div id="emailDisplay">you@example.com</div>
+        <div id="hobbyDisplay">Coffee & Coding</div>
+      </div>
+    </div>
+
+    <form id="form" style="margin-top:20px">
+      <div class="grid">
+        <div>
+          <label for="name">Name</label>
+          <input id="name" placeholder="Your Name" />
+        </div>
+        <div>
+          <label for="email">Email</label>
+          <input id="email" type="email" placeholder="you@example.com" />
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <label for="hobby">Hobby</label>
+          <input id="hobby" placeholder="Coffee & Coding" />
+        </div>
+      </div>
+      <div style="margin-top:14px; display:flex; gap:10px;">
+        <button type="submit">Save</button>
+        <button type="button" id="refresh">Refresh</button>
+      </div>
+      <div class="status" id="status"></div>
+    </form>
+  </div>
+
+  <script>
+    async function load() {
+      const res = await fetch("/api/profile");
+      const p = await res.json();
+      document.getElementById("nameDisplay").textContent = p.name;
+      document.getElementById("emailDisplay").textContent = p.email;
+      document.getElementById("hobbyDisplay").textContent = p.hobby;
+      document.getElementById("name").value = p.name || "";
+      document.getElementById("email").value = p.email || "";
+      document.getElementById("hobby").value = p.hobby || "";
+    }
+
+    document.getElementById("form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const body = {
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        hobby: document.getElementById("hobby").value
+      };
+      const res = await fetch("/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (res.ok) {
+        document.getElementById("status").textContent = "Saved ✔";
+        load();
+      } else {
+        document.getElementById("status").textContent = "Save failed ✖";
+      }
+    });
+
+    document.getElementById("refresh").addEventListener("click", load);
+
+    load();
+  </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+This repository includes a Dockerfile and Docker Compose setup to build and run the application alongside MongoDB and Mongo Express, all connected on the same network for seamless integration.
+
+
+have option to fetch docker image for profile from remote repo
+ uses pre-built image from artifactory registry
